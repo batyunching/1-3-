@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國中生物複習互動講義 - 1-3 有性生殖</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f4f7f6; }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        h2 { color: #2980b9; margin-top: 30px; border-left: 4px solid #3498db; padding-left: 10px; }
+        .section { background: #fff; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .summary-list { list-style-type: disc; margin-left: 20px; }
+        .summary-list li { margin-bottom: 8px; }
+        .question-card { border: 1px solid #e0e0e0; padding: 15px; margin-bottom: 15px; border-radius: 5px; background-color: #fafafa; }
+        .question-text { font-weight: bold; margin-bottom: 10px; }
+        .options { display: flex; flex-direction: column; gap: 8px; }
+        .option-label { display: flex; align-items: center; cursor: pointer; padding: 8px; border: 1px solid #ccc; border-radius: 4px; transition: background 0.2s; }
+        .option-label:hover { background: #e8f4f8; }
+        .option-label input { margin-right: 10px; }
+        .btn { display: inline-block; background: #3498db; color: #fff; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-top: 10px; transition: background 0.3s; }
+        .btn:hover { background: #2980b9; }
+        .btn-retry { background: #e67e22; margin-left: 10px; }
+        .btn-retry:hover { background: #d35400; }
+        .feedback { margin-top: 10px; padding: 10px; border-radius: 4px; display: none; }
+        .feedback.correct { background: #d4edda; color: #155724; display: block; border-left: 4px solid #28a745; }
+        .feedback.incorrect { background: #f8d7da; color: #721c24; display: block; border-left: 4px solid #dc3545; }
+        .score-display { font-size: 18px; font-weight: bold; margin-top: 15px; color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+    <h1 id="unit-title">載入單元名稱中...</h1>
+
+    <div class="section" id="summary-section">
+        <h2>📝 重點整理</h2>
+        <ul class="summary-list" id="summary-content">
+            <!-- JavaScript 填入重點 -->
+        </ul>
+    </div>
+
+    <div class="section" id="memory-section">
+        <h2>🧠 基礎記憶題 (15題)</h2>
+        <p>測試你對專有名詞與基本定義的熟悉度！</p>
+        <div id="memory-container"></div>
+        <button class="btn" onclick="checkAnswers('memory')">提交答案</button>
+        <button class="btn btn-retry" onclick="retrySection('memory')">重新練習</button>
+        <div id="memory-score" class="score-display"></div>
+    </div>
+
+    <div class="section" id="application-section">
+        <h2>🛠️ 觀念應用題 (10題)</h2>
+        <p>結合概念推理，看看你是否能靈活運用！</p>
+        <div id="application-container"></div>
+        <button class="btn" onclick="checkAnswers('application')">提交答案</button>
+        <button class="btn btn-retry" onclick="retrySection('application')">重新練習</button>
+        <div id="application-score" class="score-display"></div>
+    </div>
+
+    <div class="section" id="literacy-section">
+        <h2>🌍 生活素養題 (3題)</h2>
+        <p>結合生活情境與科學探究，考驗你的閱讀與圖表邏輯！</p>
+        <div id="literacy-container"></div>
+        <button class="btn" onclick="checkAnswers('literacy')">提交答案</button>
+        <button class="btn btn-retry" onclick="retrySection('literacy')">重新練習</button>
+        <div id="literacy-score" class="score-display"></div>
+    </div>
+
+    <script>
+        // ==========================================
+        // === GEM 生成資料區 ===
+        // ==========================================
+        
+        const unitData = {
+            title: "生物單元 1-3：有性生殖",
+            summary: [
+                "<b>有性生殖核心：</b>必須經過「減數分裂」產生配子（精子與卵），且需要「受精作用」結合成受精卵。子代具有遺傳多樣性，對環境適應力較強。",
+                "<b>動物的受精方式：</b><br>- <b>體外受精：</b>精卵在母體外結合，多在水中進行（魚類、兩生類）。受精機率低，產卵數多。<br>- <b>體內受精：</b>精卵在母體內結合（爬蟲類、鳥類、哺乳類、昆蟲）。受精機率高，產卵數相對少。",
+                "<b>動物的胚胎發育方式：</b><br>- <b>卵生：</b>胚胎在母體外發育，養分完全來自「卵黃」。<br>- <b>胎生：</b>胚胎在母體子宮內發育，養分來自「母體」（透過胎盤與臍帶輸送）。<br>- <b>卵胎生：</b>胚胎在母體內發育，但養分完全來自「卵黃」（如孔雀魚、大肚魚）。",
+                "<b>人類生殖系統：</b>男性的<b>睪丸</b>產生精子；女性的<b>卵巢</b>產生卵子，<b>輸卵管</b>是精卵受精的場所，<b>子宮</b>是胎兒發育的場所。",
+                "<b>被子植物（開花植物）的有性生殖：</b><br>- <b>生殖器官：</b>花、果實、種子。<br>- <b>授粉與受精：</b>花粉傳到雌蕊柱頭上，萌發「花粉管」將精細胞送入子房與卵受精（此過程<b>不需要水分</b>媒介）。<br>- <b>發育：</b>受精後，<b>子房發育為果實</b>，<b>胚珠發育為種子</b>。"
+            ],
+            memory: [
+                {
+                    question: "有性生殖與無性生殖最大的差異在於，有性生殖必須經過下列哪一個過程？",
+                    options: [
+                        { text: "受精作用", isCorrect: true },
+                        { text: "細胞分裂", isCorrect: false },
+                        { text: "出芽生殖", isCorrect: false },
+                        { text: "斷裂生殖", isCorrect: false }
+                    ],
+                    explanation: "有性生殖的核心特徵是精子與卵子結合的「受精作用」，而無性生殖則不需要。"
+                },
+                {
+                    question: "下列哪一類動物主要進行「體外受精」？",
+                    options: [
+                        { text: "兩生類（如青蛙）", isCorrect: true },
+                        { text: "爬蟲類（如烏龜）", isCorrect: false },
+                        { text: "鳥類（如麻雀）", isCorrect: false },
+                        { text: "哺乳類（如老鼠）", isCorrect: false }
+                    ],
+                    explanation: "魚類與兩生類通常將精卵排入水中結合，屬於體外受精；爬蟲類、鳥類、哺乳類則為體內受精。"
+                },
+                {
+                    question: "「胎生」動物的胚胎在母體內發育時，主要透過什麼構造從母體獲得養分與氧氣？",
+                    options: [
+                        { text: "胎盤與臍帶", isCorrect: true },
+                        { text: "卵黃", isCorrect: false },
+                        { text: "羊水", isCorrect: false },
+                        { text: "輸卵管", isCorrect: false }
+                    ],
+                    explanation: "胎生動物的胚胎透過臍帶和母體子宮壁上的胎盤進行物質交換，取得養分並排出廢物。"
+                },
+                {
+                    question: "「卵生」動物的胚胎在發育過程中，其所需的養分主要來自何處？",
+                    options: [
+                        { text: "卵黃", isCorrect: true },
+                        { text: "蛋白", isCorrect: false },
+                        { text: "母體的血液", isCorrect: false },
+                        { text: "外在環境吸收", isCorrect: false }
+                    ],
+                    explanation: "卵生動物胚胎發育所需養分完全由卵本身儲存的「卵黃」提供；蛋白主要提供水分與保護。"
+                },
+                {
+                    question: "下列哪一種動物的生殖方式屬於「卵胎生」？",
+                    options: [
+                        { text: "孔雀魚", isCorrect: true },
+                        { text: "麻雀", isCorrect: false },
+                        { text: "人類", isCorrect: false },
+                        { text: "青蛙", isCorrect: false }
+                    ],
+                    explanation: "孔雀魚、大肚魚等動物，卵留在母體內孵化，但養分仍靠卵黃供應，屬於卵胎生。"
+                },
+                {
+                    question: "在人類男性的生殖系統中，負責製造精子及分泌雄性激素的器官是？",
+                    options: [
+                        { text: "睪丸", isCorrect: true },
+                        { text: "輸精管", isCorrect: false },
+                        { text: "副睪", isCorrect: false },
+                        { text: "陰莖", isCorrect: false }
+                    ],
+                    explanation: "睪丸是男性主要的生殖器官，負責產生精子與雄性激素。"
+                },
+                {
+                    question: "在人體的生殖系統中，精子與卵子通常在哪一個構造中相遇並完成「受精作用」？",
+                    options: [
+                        { text: "輸卵管", isCorrect: true },
+                        { text: "子宮", isCorrect: false },
+                        { text: "卵巢", isCorrect: false },
+                        { text: "陰道", isCorrect: false }
+                    ],
+                    explanation: "卵子從卵巢排出後進入輸卵管，若此時有精子進入，受精作用通常在「輸卵管」前端完成。"
+                },
+                {
+                    question: "人類女性的胚胎發育與著床，主要在哪一個器官中進行？",
+                    options: [
+                        { text: "子宮", isCorrect: true },
+                        { text: "卵巢", isCorrect: false },
+                        { text: "輸卵管", isCorrect: false },
+                        { text: "陰道", isCorrect: false }
+                    ],
+                    explanation: "受精卵會一邊分裂一邊移動，最後著床於「子宮」壁上發育為胎兒。"
+                },
+                {
+                    question: "下列何者屬於被子植物（開花植物）的「生殖器官」？",
+                    options: [
+                        { text: "花、果實、種子", isCorrect: true },
+                        { text: "根、莖、葉", isCorrect: false },
+                        { text: "根、花、果實", isCorrect: false },
+                        { text: "莖、葉、種子", isCorrect: false }
+                    ],
+                    explanation: "根、莖、葉是維持生命的營養器官；花、果實、種子負責繁衍後代，為生殖器官。"
+                },
+                {
+                    question: "一朵花中，負責產生「花粉」的構造是什麼？",
+                    options: [
+                        { text: "雄蕊的花藥", isCorrect: true },
+                        { text: "雌蕊的柱頭", isCorrect: false },
+                        { text: "雌蕊的子房", isCorrect: false },
+                        { text: "花瓣", isCorrect: false }
+                    ],
+                    explanation: "雄蕊包含花絲與花藥，花藥內有花粉粒，花粉粒內含有精細胞。"
+                },
+                {
+                    question: "一朵花中，負責接受花粉的構造是雌蕊的哪一部分？",
+                    options: [
+                        { text: "柱頭", isCorrect: true },
+                        { text: "花柱", isCorrect: false },
+                        { text: "子房", isCorrect: false },
+                        { text: "胚珠", isCorrect: false }
+                    ],
+                    explanation: "雌蕊的最頂端為柱頭，常有黏液可黏附花粉，是授粉的位置。"
+                },
+                {
+                    question: "開花植物在授粉後，花粉粒會萌發出何種構造，將精細胞送到胚珠內？",
+                    options: [
+                        { text: "花粉管", isCorrect: true },
+                        { text: "微血管", isCorrect: false },
+                        { text: "輸卵管", isCorrect: false },
+                        { text: "根毛", isCorrect: false }
+                    ],
+                    explanation: "花粉粒落到柱頭後會長出「花粉管」，讓精細胞藉由花粉管進入胚珠與卵受精，這使得植物受精不需依賴水分。"
+                },
+                {
+                    question: "被子植物完成受精後，雌蕊的「子房」會發育成為什麼構造？",
+                    options: [
+                        { text: "果實", isCorrect: true },
+                        { text: "種子", isCorrect: false },
+                        { text: "花瓣", isCorrect: false },
+                        { text: "花萼", isCorrect: false }
+                    ],
+                    explanation: "受精後，整個子房會膨大發育成為「果實」，提供保護或協助傳播。"
+                },
+                {
+                    question: "被子植物完成受精後，雌蕊子房內的「胚珠」會發育成為什麼構造？",
+                    options: [
+                        { text: "種子", isCorrect: true },
+                        { text: "果皮", isCorrect: false },
+                        { text: "果肉", isCorrect: false },
+                        { text: "柱頭", isCorrect: false }
+                    ],
+                    explanation: "受精後，胚珠會發育成為「種子」，一顆胚珠發育成一顆種子。"
+                },
+                {
+                    question: "下列何種動物雖然是哺乳類，但其生殖方式卻是原始的「卵生」？",
+                    options: [
+                        { text: "鴨嘴獸", isCorrect: true },
+                        { text: "海豚", isCorrect: false },
+                        { text: "袋鼠", isCorrect: false },
+                        { text: "蝙蝠", isCorrect: false }
+                    ],
+                    explanation: "鴨嘴獸和針鼴屬於單孔類哺乳動物，牠們會產卵孵化，但仍會分泌乳汁哺育幼兒。"
+                }
+            ],
+            application: [
+                {
+                    question: "比較青蛙與麻雀的生殖方式，下列敘述何者正確？",
+                    options: [
+                        { text: "青蛙為體外受精、卵生；麻雀為體內受精、卵生", isCorrect: true },
+                        { text: "青蛙為體外受精、胎生；麻雀為體內受精、胎生", isCorrect: false },
+                        { text: "兩者皆為體內受精、卵生", isCorrect: false },
+                        { text: "兩者皆為體外受精、卵生", isCorrect: false }
+                    ],
+                    explanation: "青蛙（兩生類）產卵於水中進行體外受精；麻雀（鳥類）在陸地上交配為體內受精，兩者胚胎皆在母體外的卵中發育，故皆為卵生。"
+                },
+                {
+                    question: "某棵木瓜樹開了一朵雌花，這朵花內含有 1 個子房，子房內含有 150 個胚珠。若授粉受精過程非常順利，請問這朵花結出的木瓜中，最多可能含有幾顆種子？",
+                    options: [
+                        { text: "150 顆", isCorrect: true },
+                        { text: "1 顆", isCorrect: false },
+                        { text: "300 顆", isCorrect: false },
+                        { text: "0 顆", isCorrect: false }
+                    ],
+                    explanation: "一個子房發育成一顆果實；每一個受精的胚珠發育成一顆種子。因為有 150 個胚珠，所以最多可發育出 150 顆種子。"
+                },
+                {
+                    question: "關於母體與胎兒之間的物質交換，下列敘述何者正確？",
+                    options: [
+                        { text: "母體與胎兒的血液不會直接混合，是透過胎盤擴散交換物質", isCorrect: true },
+                        { text: "母體的血液會直接流過臍帶進入胎兒體內", isCorrect: false },
+                        { text: "胎兒不會產生代謝廢物，只需吸收養分", isCorrect: false },
+                        { text: "氧氣完全由胎兒自己的肺臟呼吸取得", isCorrect: false }
+                    ],
+                    explanation: "胎兒與母體的微血管在胎盤處交會但不相通，養分、氧氣及廢物是透過「擴散作用」交換，避免母嬰血型不合造成危險。"
+                },
+                {
+                    question: "小明早餐吃了一顆荷包蛋，請問我們平常食用的未受精雞蛋，其中哪一個構造是負責提供胚胎發育所需的「水分」，並具有避震保護功能？",
+                    options: [
+                        { text: "蛋白", isCorrect: true },
+                        { text: "卵黃", isCorrect: false },
+                        { text: "小白點", isCorrect: false },
+                        { text: "卵殼", isCorrect: false }
+                    ],
+                    explanation: "卵黃提供主要養分；蛋白含有大量水分並能緩衝震動；卵殼負責保護並防止水分散失；小白點則是細胞核所在位置。"
+                },
+                {
+                    question: "蘋果樹採用有性生殖（種子繁殖）比起無性生殖（枝條嫁接），其最大的優勢為何？",
+                    options: [
+                        { text: "子代具有遺傳變異，增加族群對環境變化的適應力", isCorrect: true },
+                        { text: "繁殖速度比較快，可以迅速擴大族群", isCorrect: false },
+                        { text: "可以完全保留母株產生甜美果實的優良性狀", isCorrect: false },
+                        { text: "不需要消耗能量開花結果", isCorrect: false }
+                    ],
+                    explanation: "有性生殖因為經過減數分裂與受精作用，基因會重組產生變異。這雖然無法保證保留原有優良性狀，但多樣性能幫助整個族群抵抗疾病與氣候變遷。"
+                },
+                {
+                    question: "若一種水生動物每次產卵高達數十萬顆，但缺乏護卵行為；另一種陸生動物每次只產下 2 顆卵，且會孵蛋與育幼。根據生物學原理，前者產卵數極多的最可能原因為何？",
+                    options: [
+                        { text: "體外受精且缺乏保護，受精率與孵化存活率極低", isCorrect: true },
+                        { text: "體內受精機率太高，導致卵子生產過剩", isCorrect: false },
+                        { text: "水生動物的卵黃特別大，容易大量製造", isCorrect: false },
+                        { text: "為了讓環境中的掠食者吃飽以保護母體", isCorrect: false }
+                    ],
+                    explanation: "體外受精的精卵在水中相遇機率低，且缺乏親代保護，幼體很容易被吃掉，因此生物必須以「卵海戰術（大量產卵）」來維持物種繁衍。"
+                },
+                {
+                    question: "人類的「同卵雙胞胎」長相幾乎一模一樣，而「異卵雙胞胎」長相則像一般的兄弟姊妹。這是因為同卵雙胞胎的形成機制為何？",
+                    options: [
+                        { text: "由同一個受精卵在發育初期分裂成兩個胚胎", isCorrect: true },
+                        { text: "由兩個卵子同時被同一個精子受精", isCorrect: false },
+                        { text: "由同一個卵子同時被兩個精子受精", isCorrect: false },
+                        { text: "由兩個不同的受精卵在子宮內融合", isCorrect: false }
+                    ],
+                    explanation: "同卵雙生是1顆卵被1隻精子受精後，這個受精卵在細胞分裂過程中意外分開成兩個胚胎，因此兩者的遺傳物質（DNA）完全相同。"
+                },
+                {
+                    question: "小華在花園裡看到一朵大紅色的玫瑰花，以及路邊隨風飄散花粉的小草花。關於這兩種花的傳粉方式與特徵，下列推論何者最合理？",
+                    options: [
+                        { text: "玫瑰花利用鮮豔花瓣吸引昆蟲，屬於蟲媒花", isCorrect: true },
+                        { text: "小草花通常具有濃郁的香味來吸引風力", isCorrect: false },
+                        { text: "玫瑰花的花粉通常輕小且數量極多，靠風傳播", isCorrect: false },
+                        { text: "蟲媒花的花粉通常乾燥光滑不具黏性", isCorrect: false }
+                    ],
+                    explanation: "蟲媒花特徵：花大、鮮豔、有香氣或花蜜，花粉具黏性易附著於蟲體。風媒花特徵：花小、不鮮豔、無香無蜜，花粉輕小數量多且乾燥。"
+                },
+                {
+                    question: "人類男性的精子細胞染色體為 23條（n），女性的卵細胞染色體也為 23條（n）。當兩者結合形成受精卵後，受精卵的染色體狀態應為？",
+                    options: [
+                        { text: "46 條，成對（2n）", isCorrect: true },
+                        { text: "23 條，不成對（n）", isCorrect: false },
+                        { text: "92 條，成對（4n）", isCorrect: false },
+                        { text: "46 條，不成對", isCorrect: false }
+                    ],
+                    explanation: "精子(n=23)與卵(n=23)結合後，染色體重新配對，形成雙套(2n=46)的受精卵，其中一半來自父親，一半來自母親。"
+                },
+                {
+                    question: "果農在絲瓜開花時，若把剛開的「雌花」的柱頭全部剪掉。請問這朵絲瓜花接下來的發育結果最可能為何？",
+                    options: [
+                        { text: "無法授粉受精，子房將萎縮掉落，無法結出絲瓜", isCorrect: true },
+                        { text: "不影響發育，仍可長成大絲瓜", isCorrect: false },
+                        { text: "將進行無性生殖，長出無籽絲瓜", isCorrect: false },
+                        { text: "會變成雄花，改為產生花粉", isCorrect: false }
+                    ],
+                    explanation: "柱頭是接受花粉的構造，剪掉柱頭便無法進行授粉與受精，子房沒有受精的刺激就不會發育成結實的果實（絲瓜），最終會萎縮。"
+                }
+            ],
+            literacy: [
+                {
+                    question: "【閱讀素養題】新聞報導指出：「全球暖化導致沙灘溫度升高，正在威脅綠蠵龜的生存！因為海龜雖然在海中交配，但母龜必須爬上沙灘挖洞產卵。研究發現，若沙灘孵化溫度過高，孵出的小海龜將幾乎全部都是雌性，造成性別比例嚴重失衡。」根據本文與生物學知識，請問綠蠵龜的生殖與發育方式為何？",
+                    options: [
+                        { text: "體內受精、卵生", isCorrect: true },
+                        { text: "體外受精、卵生", isCorrect: false },
+                        { text: "體內受精、卵胎生", isCorrect: false },
+                        { text: "體外受精、胎生", isCorrect: false }
+                    ],
+                    explanation: "海龜屬於爬蟲類，交配（精卵結合）在母體內進行，為「體內受精」；隨後母龜將含有硬殼的卵產在沙灘上靠外界溫度孵化，為「卵生」。"
+                },
+                {
+                    question: "【圖表判讀邏輯題】科學家統計了甲、乙、丙、丁四種動物的每次產卵（子）數與幼體存活率：甲（產卵5000顆，存活率1%）、乙（產卵200顆，存活率20%）、丙（產卵10顆，存活率70%）、丁（產下1子，存活率95%）。請問這四種動物中，何者最可能採用「體內受精」且以「胎生」方式繁殖？",
+                    options: [
+                        { text: "丁", isCorrect: true },
+                        { text: "甲", isCorrect: false },
+                        { text: "乙", isCorrect: false },
+                        { text: "丙", isCorrect: false }
+                    ],
+                    explanation: "胎生動物（如人類、大象）的胚胎在子宮內受到母體完善的保護與養分供應，出生後往往還有哺乳育幼行為，因此產子數最少，但存活率最高。"
+                },
+                {
+                    question: "【科學探究題】水梨的果農在開花季節，會利用毛筆沾取A品種水梨的花粉，塗抹到B品種水梨雌蕊的柱頭上（人工授粉），然後立刻用小紙袋將B品種的花朵「套袋」包起來。請問果農執行「套袋」動作最主要的科學目的為何？",
+                    options: [
+                        { text: "避免其他未知品種的花粉藉由風力或昆蟲干擾受精結果", isCorrect: true },
+                        { text: "防止花粉管吸收過多空氣中的水分而破裂", isCorrect: false },
+                        { text: "遮蔽陽光，促使子房進行減數分裂", isCorrect: false },
+                        { text: "提高花朵內部溫度以加速無性生殖", isCorrect: false }
+                    ],
+                    explanation: "人工授粉是為了確保得到特定品種交配的果實。套袋是為了隔離環境，防止昆蟲或風將不想要的花粉帶到柱頭上，確保純粹是A與B的交配結果。"
+                }
+            ]
+        };
+
+        // ==========================================
+        // === 核心運作邏輯 (不需修改) ===
+        // ==========================================
+
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function initPage() {
+            document.getElementById('unit-title').innerText = unitData.title;
+            
+            const summaryList = document.getElementById('summary-content');
+            if(unitData.summary.length > 0) {
+                unitData.summary.forEach(item => {
+                    let li = document.createElement('li');
+                    li.innerHTML = item;
+                    summaryList.appendChild(li);
+                });
+            } else {
+                document.getElementById('summary-section').style.display = 'none';
+            }
+
+            renderSection('memory');
+            renderSection('application');
+            renderSection('literacy');
+        }
+
+        function renderSection(type) {
+            const container = document.getElementById(`${type}-container`);
+            container.innerHTML = ''; 
+            const questions = unitData[type];
+            
+            if(!questions || questions.length === 0) {
+                document.getElementById(`${type}-section`).style.display = 'none';
+                return;
+            }
+
+            questions.forEach((q, index) => {
+                let shuffledOptions = shuffleArray(JSON.parse(JSON.stringify(q.options)));
+                
+                let qCard = document.createElement('div');
+                qCard.className = 'question-card';
+                qCard.id = `${type}-q${index}`;
+
+                let qText = document.createElement('div');
+                qText.className = 'question-text';
+                qText.innerText = `${index + 1}. ${q.question}`;
+                qCard.appendChild(qText);
+
+                let optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+
+                shuffledOptions.forEach((opt, optIndex) => {
+                    let label = document.createElement('label');
+                    label.className = 'option-label';
+                    
+                    let input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = `${type}-answer-${index}`;
+                    input.value = opt.isCorrect; 
+
+                    label.appendChild(input);
+                    label.appendChild(document.createTextNode(opt.text));
+                    optionsDiv.appendChild(label);
+                });
+
+                qCard.appendChild(optionsDiv);
+
+                let feedbackDiv = document.createElement('div');
+                feedbackDiv.className = 'feedback';
+                feedbackDiv.id = `${type}-feedback-${index}`;
+                feedbackDiv.innerHTML = `【解析】${q.explanation}`;
+                qCard.appendChild(feedbackDiv);
+
+                container.appendChild(qCard);
+            });
+            
+            document.getElementById(`${type}-score`).innerText = '';
+        }
+
+        function checkAnswers(type) {
+            const questions = unitData[type];
+            let correctCount = 0;
+
+            questions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="${type}-answer-${index}"]:checked`);
+                const feedbackDiv = document.getElementById(`${type}-feedback-${index}`);
+                
+                if (selected) {
+                    const allOptions = document.querySelectorAll(`input[name="${type}-answer-${index}"]`);
+                    allOptions.forEach(opt => opt.disabled = true);
+
+                    if (selected.value === "true") {
+                        feedbackDiv.className = 'feedback correct';
+                        feedbackDiv.innerHTML = '答對了！ ' + `【解析】${q.explanation}`;
+                        correctCount++;
+                    } else {
+                        feedbackDiv.className = 'feedback incorrect';
+                        feedbackDiv.innerHTML = '答錯了。 ' + `【解析】${q.explanation}`;
+                    }
+                } else {
+                    feedbackDiv.className = 'feedback incorrect';
+                    feedbackDiv.innerHTML = '請選擇一個答案！ ' + `【解析】${q.explanation}`;
+                }
+            });
+
+            const scoreDiv = document.getElementById(`${type}-score`);
+            const total = questions.length;
+            const score = Math.round((correctCount / total) * 100);
+            scoreDiv.innerText = `本區塊得分：${score} 分 (${correctCount}/${total})`;
+        }
+
+        function retrySection(type) {
+            renderSection(type);
+        }
+
+        window.onload = initPage;
+    </script>
+</body>
+</html>
